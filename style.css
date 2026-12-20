@@ -1,0 +1,202 @@
+/* Chantis Podcast – Design: ruhig, übersichtlich, große Schrift und Knöpfe.
+   Standard ist das dunkle Design (wie bei Podcast-Apps üblich, schont abends die Augen),
+   per Einstellung oder Geräte-Vorgabe auch hell. */
+
+:root{
+  --hintergrund:#12141a;
+  --flaeche:#1b1f29;
+  --flaeche-2:#232936;
+  --rand:#333a4d;
+  --text:#f2f4f8;
+  --text-leise:#a7b0c2;
+  --akzent:#ff7a45;
+  --akzent-text:#16181f;
+  --gruen:#3ecf6f;
+  --rot:#e5534b;
+  --schatten:0 4px 18px rgba(0,0,0,.45);
+}
+html[data-theme="hell"]{
+  --hintergrund:#f4f5f7;
+  --flaeche:#ffffff;
+  --flaeche-2:#eceef2;
+  --rand:#d3d8e2;
+  --text:#191d26;
+  --text-leise:#5b6474;
+  --akzent:#e85d26;
+  --akzent-text:#ffffff;
+  --schatten:0 4px 14px rgba(20,25,40,.12);
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:17px;
+  line-height:1.45;
+  background:var(--hintergrund);
+  color:var(--text);
+  padding-bottom:170px; /* Platz für Mini-Player + Fußnavigation */
+}
+.nur-leser{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.versteckt{display:none !important}
+h2{font-size:1.3rem;margin:.2em 0 .5em}
+h3{font-size:1.1rem;margin:.2em 0 .5em}
+.hinweis{color:var(--text-leise);font-size:.92rem}
+.leer{color:var(--text-leise);text-align:center;padding:22px 10px;line-height:1.6}
+.ladehinweis{color:var(--text-leise)}
+.zentriert{text-align:center}
+.abstand-oben{margin-top:16px}
+
+/* Kopf */
+.kopf{
+  position:sticky;top:0;z-index:30;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;
+  background:var(--hintergrund);
+  border-bottom:1px solid var(--rand);
+}
+.logo{font-size:1.25rem;font-weight:700}
+.logo-symbol{margin-right:4px}
+.kopf-knopf{
+  font-size:1.2rem;background:var(--flaeche);color:var(--text);
+  border:1px solid var(--rand);border-radius:999px;
+  width:46px;height:46px;cursor:pointer;
+}
+
+main{max-width:760px;margin:0 auto;padding:14px 14px 10px}
+.ansicht{animation:einblenden .15s ease}
+@keyframes einblenden{from{opacity:0}to{opacity:1}}
+.block{margin:22px 0}
+.block-kopf{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.info-box{background:var(--flaeche);border:1px solid var(--rand);border-radius:14px;padding:14px 16px}
+
+/* Suche + Chips */
+.suchfeld{display:flex;gap:8px;margin-top:4px}
+.suchfeld input{
+  flex:1;min-width:0;
+  font-size:1.05rem;padding:13px 14px;
+  border-radius:12px;border:1px solid var(--rand);
+  background:var(--flaeche);color:var(--text);
+}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  font-size:1rem;padding:10px 14px;border-radius:999px;cursor:pointer;
+  background:var(--flaeche);color:var(--text);border:1px solid var(--rand);
+}
+.chip:hover,.chip.aktiv{background:var(--flaeche-2);border-color:var(--akzent)}
+
+/* Knöpfe */
+.knopf{
+  font-size:1rem;padding:12px 16px;border-radius:12px;cursor:pointer;
+  background:var(--flaeche-2);color:var(--text);border:1px solid var(--rand);
+  min-height:48px;
+}
+.knopf.primaer{background:var(--akzent);color:var(--akzent-text);border-color:var(--akzent);font-weight:700}
+.knopf.klein{min-height:40px;padding:8px 12px;font-size:.92rem}
+.knopf.gefahr{background:transparent;color:var(--rot);border-color:var(--rot)}
+.knopf.zurueck{margin-bottom:12px}
+.rund-knopf{
+  width:56px;height:56px;border-radius:50%;border:none;cursor:pointer;flex:none;
+  background:var(--akzent);color:var(--akzent-text);
+  font-size:1.35rem;display:flex;align-items:center;justify-content:center;
+}
+.rund-knopf.gross{width:76px;height:76px;font-size:1.9rem}
+
+/* Podcast-Karten */
+.podcast-liste{display:flex;flex-direction:column;gap:10px}
+.podcast-karte{
+  display:flex;gap:12px;align-items:center;text-align:left;width:100%;
+  background:var(--flaeche);border:1px solid var(--rand);border-radius:14px;
+  padding:10px;cursor:pointer;color:var(--text);font:inherit;
+}
+.podcast-karte:hover{border-color:var(--akzent)}
+.podcast-karte img{width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--flaeche-2);flex:none}
+.podcast-karte .pk-text{min-width:0}
+.podcast-karte .pk-titel{font-weight:700;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.podcast-karte .pk-autor{color:var(--text-leise);font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.podcast-karte .pk-neu{color:var(--akzent);font-size:.85rem;font-weight:700}
+
+/* Folgen-Listen */
+.folgen-liste{display:flex;flex-direction:column;gap:10px}
+.folge{
+  background:var(--flaeche);border:1px solid var(--rand);border-radius:14px;padding:12px;
+}
+.folge-oben{display:flex;gap:12px;align-items:flex-start}
+.folge img{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--flaeche-2);flex:none}
+.folge-text{min-width:0;flex:1}
+.folge-titel{font-weight:700;font-size:1.02rem}
+.folge-meta{color:var(--text-leise);font-size:.87rem;margin-top:2px}
+.folge-beschreibung{color:var(--text-leise);font-size:.92rem;margin-top:6px}
+.folge-balken{height:6px;background:var(--flaeche-2);border-radius:99px;margin-top:10px;overflow:hidden}
+.folge-balken > div{height:100%;background:var(--akzent);border-radius:99px}
+.folge-status{font-size:.85rem;margin-top:5px;color:var(--text-leise)}
+.folge-status .fertig{color:var(--gruen);font-weight:700}
+.folge-knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.folge-knoepfe .knopf{min-height:44px;padding:9px 12px;font-size:.95rem}
+.folge-knoepfe .knopf.spiele{background:var(--akzent);color:var(--akzent-text);border-color:var(--akzent);font-weight:700}
+
+/* Detailansicht */
+.detail-kopf{display:flex;gap:14px;align-items:flex-start}
+.detail-kopf img{width:110px;height:110px;border-radius:14px;object-fit:cover;background:var(--flaeche-2);flex:none}
+.detail-titel{font-size:1.35rem;font-weight:800;line-height:1.25}
+.detail-autor{color:var(--text-leise);margin-top:3px}
+.detail-beschreibung{color:var(--text-leise);margin:12px 0;font-size:.97rem}
+.quelle-hinweis{font-size:.85rem;color:var(--text-leise);background:var(--flaeche);border:1px dashed var(--rand);border-radius:10px;padding:8px 10px;margin:10px 0}
+
+/* Mini-Player */
+.mini-player{
+  position:fixed;left:0;right:0;bottom:66px;z-index:40;
+  display:flex;align-items:center;gap:10px;
+  background:var(--flaeche);border-top:1px solid var(--rand);
+  padding:8px 12px;box-shadow:var(--schatten);
+}
+.mini-bild{width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--flaeche-2)}
+.mini-titel{flex:1;min-width:0;background:none;border:none;color:var(--text);text-align:left;cursor:pointer;font:inherit;padding:0}
+.mini-folge{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.98rem}
+.mini-podcast{display:block;color:var(--text-leise);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Fußnavigation */
+.fussnavi{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;height:66px;
+  display:flex;background:var(--flaeche);border-top:1px solid var(--rand);
+}
+.navi-knopf{
+  flex:1;background:none;border:none;color:var(--text-leise);cursor:pointer;
+  font-size:.82rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+}
+.navi-knopf span{font-size:1.25rem}
+.navi-knopf.aktiv{color:var(--akzent);font-weight:700}
+
+/* Großer Player */
+.spieler{
+  position:fixed;inset:0;z-index:60;background:var(--hintergrund);
+  overflow-y:auto;
+}
+.spieler-inner{max-width:560px;margin:0 auto;padding:18px 18px 40px;text-align:center}
+.spieler-zu{margin-bottom:8px}
+.spieler-bild{width:min(68vw,300px);height:min(68vw,300px);border-radius:18px;object-fit:cover;background:var(--flaeche-2);box-shadow:var(--schatten);margin-top:8px}
+.spieler-folge{font-size:1.25rem;font-weight:800;margin-top:16px;line-height:1.3}
+.spieler-podcast{color:var(--text-leise);margin-top:4px}
+.suchlauf{display:flex;align-items:center;gap:10px;margin:22px 0 6px;font-variant-numeric:tabular-nums}
+.suchlauf input{flex:1;accent-color:var(--akzent);height:36px}
+.spieler-knoepfe{display:flex;align-items:center;justify-content:center;gap:26px;margin:14px 0 20px}
+.steuer-knopf{
+  width:64px;height:64px;border-radius:50%;cursor:pointer;
+  background:var(--flaeche);color:var(--text);border:1px solid var(--rand);
+  font-size:.95rem;display:flex;align-items:center;justify-content:center;gap:1px;
+}
+.spieler-optionen{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.spieler .chips{justify-content:center;margin-top:12px}
+
+/* Toast */
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:150px;z-index:80;
+  background:var(--flaeche-2);color:var(--text);border:1px solid var(--rand);
+  padding:12px 18px;border-radius:12px;box-shadow:var(--schatten);
+  max-width:88vw;text-align:center;font-size:.98rem;
+}
+
+@media (min-width:700px){
+  .podcast-karte img{width:72px;height:72px}
+}

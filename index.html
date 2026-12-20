@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dunkel">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Chantis Podcast</title>
+<meta name="description" content="Chantis Podcast-App: entdecken, abonnieren und weiterhören – ohne Anmeldung, alle Daten bleiben auf dem Gerät.">
+<meta name="theme-color" content="#12141a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="kopf">
+  <div class="logo"><span class="logo-symbol" aria-hidden="true">🎙️</span> Chantis Podcast</div>
+  <button id="themaKnopf" class="kopf-knopf" type="button" aria-label="Zwischen hellem und dunklem Design wechseln">🌙</button>
+</header>
+
+<main id="haupt">
+
+  <!-- ============ ENTDECKEN ============ -->
+  <section id="ansicht-entdecken" class="ansicht">
+    <form id="suchFormular" class="suchfeld" autocomplete="off">
+      <label class="nur-leser" for="suchEingabe">Podcast suchen</label>
+      <input id="suchEingabe" type="search" placeholder="Titel, Thema oder Person suchen …" enterkeyhint="search">
+      <button type="submit" class="knopf primaer">Suchen</button>
+    </form>
+
+    <div id="suchErgebnisse" class="block versteckt">
+      <div class="block-kopf">
+        <h2>Suchergebnisse</h2>
+        <button id="sucheSchliessen" type="button" class="knopf klein">Schließen</button>
+      </div>
+      <div id="suchListe" class="podcast-liste"></div>
+    </div>
+
+    <div class="block">
+      <h2>Kategorien</h2>
+      <div id="kategorien" class="chips"></div>
+    </div>
+
+    <div class="block">
+      <h2>Beliebt in Deutschland</h2>
+      <p class="hinweis">Eine Auswahl bekannter deutscher Podcasts – antippen zum Anhören und Abonnieren.</p>
+      <div id="kuratiertListe" class="podcast-liste"><p class="ladehinweis">Wird geladen …</p></div>
+    </div>
+
+    <div class="block">
+      <h2>Top-Podcasts in Deutschland</h2>
+      <div id="chartsListe" class="podcast-liste"><p class="ladehinweis">Wird geladen …</p></div>
+    </div>
+  </section>
+
+  <!-- ============ KATEGORIE ============ -->
+  <section id="ansicht-kategorie" class="ansicht versteckt">
+    <button class="knopf zurueck" data-zurueck type="button">← Zurück</button>
+    <h2 id="kategorieTitel">Kategorie</h2>
+    <div id="kategorieListe" class="podcast-liste"><p class="ladehinweis">Wird geladen …</p></div>
+  </section>
+
+  <!-- ============ MEINE PODCASTS ============ -->
+  <section id="ansicht-abos" class="ansicht versteckt">
+    <div class="block-kopf">
+      <h2>Meine Podcasts</h2>
+      <button id="abosAktualisieren" type="button" class="knopf klein">↻ Aktualisieren</button>
+    </div>
+
+    <div id="neueFolgenBlock" class="block versteckt">
+      <h3>Neue Folgen deiner Abos</h3>
+      <div id="neueFolgenListe" class="folgen-liste"></div>
+    </div>
+
+    <div id="aboListe" class="podcast-liste"></div>
+    <p id="aboLeer" class="leer versteckt">Du hast noch keine Podcasts abonniert.<br>Gehe zu „Entdecken“, tippe einen Podcast an und dann auf „Abonnieren“.</p>
+  </section>
+
+  <!-- ============ WEITERHÖREN ============ -->
+  <section id="ansicht-weiter" class="ansicht versteckt">
+    <h2>Weiterhören</h2>
+    <p class="hinweis">Folgen, die du angefangen hast – genau an der Stelle weiterspielen, an der du aufgehört hast.</p>
+    <div id="weiterListe" class="folgen-liste"></div>
+    <p id="weiterLeer" class="leer versteckt">Noch nichts angefangen. Tippe bei einer Folge einfach auf „Abspielen“.</p>
+  </section>
+
+  <!-- ============ MEHR ============ -->
+  <section id="ansicht-mehr" class="ansicht versteckt">
+    <div class="block">
+      <h2>Warteschlange</h2>
+      <p class="hinweis">Diese Folgen spielen danach automatisch weiter.</p>
+      <div id="warteschlangeListe" class="folgen-liste"></div>
+      <p id="warteschlangeLeer" class="leer versteckt">Die Warteschlange ist leer. Bei jeder Folge findest du den Knopf „＋ Warteschlange“.</p>
+    </div>
+
+    <div class="block">
+      <h2>Später hören</h2>
+      <div id="spaeterListe" class="folgen-liste"></div>
+      <p id="spaeterLeer" class="leer versteckt">Noch nichts vorgemerkt. Bei jeder Folge findest du den Knopf „🕐 Später“.</p>
+    </div>
+
+    <div class="block">
+      <div class="block-kopf">
+        <h2>Verlauf</h2>
+        <button id="verlaufLeeren" type="button" class="knopf klein">Verlauf leeren</button>
+      </div>
+      <div id="verlaufListe" class="folgen-liste"></div>
+      <p id="verlaufLeer" class="leer versteckt">Noch keine Folgen gehört.</p>
+    </div>
+
+    <div class="block">
+      <h2>Einstellungen</h2>
+      <p class="hinweis">Design:</p>
+      <div class="chips" id="themaWahl">
+        <button type="button" class="chip" data-thema-wert="system">Wie Gerät</button>
+        <button type="button" class="chip" data-thema-wert="hell">Hell</button>
+        <button type="button" class="chip" data-thema-wert="dunkel">Dunkel</button>
+      </div>
+      <p class="hinweis abstand-oben">Deine Abos kannst du als Datei sichern und in anderen Podcast-Apps einlesen (OPML):</p>
+      <button id="opmlExport" type="button" class="knopf">Abos als OPML exportieren</button>
+      <p class="hinweis abstand-oben">Alle Daten (Abos, Fortschritt, Verlauf) liegen nur auf diesem Gerät. Löschen setzt die App komplett zurück:</p>
+      <button id="datenLoeschen" type="button" class="knopf gefahr">Alle App-Daten löschen</button>
+    </div>
+
+    <div class="block info-box">
+      <h2>So funktioniert die App</h2>
+      <p>Podcasts werden über ihre freien RSS-Feeds geladen, Suche und Charts kommen aus dem
+      Apple-Podcast-Verzeichnis. Es gibt <strong>keine Anmeldung</strong> und keine Werbung –
+      alles bleibt auf deinem Gerät.</p>
+      <p><strong>Ehrlich:</strong> Zum Anhören brauchst du Internet. Manche Podcasts liegen bei
+      Anbietern, die das direkte Laden blockieren – dann versucht die App einen Umweg und sagt
+      dir Bescheid, wenn es nicht klappt. Exklusive Podcasts von Spotify oder Podimo gibt es
+      hier nicht, die erscheinen nicht als freie Feeds.</p>
+    </div>
+  </section>
+
+  <!-- ============ PODCAST-DETAIL ============ -->
+  <section id="ansicht-detail" class="ansicht versteckt">
+    <button class="knopf zurueck" data-zurueck type="button">← Zurück</button>
+    <div id="detailInhalt"></div>
+  </section>
+
+</main>
+
+<!-- ============ MINI-PLAYER ============ -->
+<div id="miniPlayer" class="mini-player versteckt">
+  <img id="miniBild" alt="" class="mini-bild">
+  <button id="miniTitel" type="button" class="mini-titel">
+    <span id="miniFolge" class="mini-folge">–</span>
+    <span id="miniPodcast" class="mini-podcast">–</span>
+  </button>
+  <button id="miniPlay" type="button" class="rund-knopf" aria-label="Abspielen oder Pause">▶</button>
+</div>
+
+<!-- ============ GROSSER PLAYER ============ -->
+<div id="spieler" class="spieler versteckt" role="dialog" aria-label="Wiedergabe">
+  <div class="spieler-inner">
+    <button id="spielerZu" type="button" class="knopf klein spieler-zu">▼ Schließen</button>
+    <img id="spielerBild" alt="" class="spieler-bild">
+    <div id="spielerFolge" class="spieler-folge">–</div>
+    <div id="spielerPodcast" class="spieler-podcast">–</div>
+
+    <div class="suchlauf">
+      <span id="zeitAktuell">0:00</span>
+      <input id="suchlauf" type="range" min="0" max="100" step="1" value="0" aria-label="Position in der Folge">
+      <span id="zeitGesamt">0:00</span>
+    </div>
+
+    <div class="spieler-knoepfe">
+      <button id="zurueck15" type="button" class="steuer-knopf" aria-label="15 Sekunden zurück">↺<span>15</span></button>
+      <button id="grossPlay" type="button" class="rund-knopf gross" aria-label="Abspielen oder Pause">▶</button>
+      <button id="vor30" type="button" class="steuer-knopf" aria-label="30 Sekunden vor">30<span>↻</span></button>
+    </div>
+
+    <div class="spieler-optionen">
+      <button id="tempoKnopf" type="button" class="knopf">Tempo: 1×</button>
+      <button id="sleepKnopf" type="button" class="knopf">😴 Sleep-Timer: Aus</button>
+      <button id="spielerWarteschlange" type="button" class="knopf">＋ Warteschlange</button>
+    </div>
+    <div id="sleepOptionen" class="chips versteckt">
+      <button type="button" class="chip" data-sleep="0">Aus</button>
+      <button type="button" class="chip" data-sleep="5">5 Min.</button>
+      <button type="button" class="chip" data-sleep="10">10 Min.</button>
+      <button type="button" class="chip" data-sleep="15">15 Min.</button>
+      <button type="button" class="chip" data-sleep="30">30 Min.</button>
+      <button type="button" class="chip" data-sleep="45">45 Min.</button>
+      <button type="button" class="chip" data-sleep="60">60 Min.</button>
+      <button type="button" class="chip" data-sleep="folge">Ende der Folge</button>
+    </div>
+    <p id="sleepAnzeige" class="hinweis zentriert"></p>
+  </div>
+</div>
+
+<!-- ============ FUSSNAVIGATION ============ -->
+<nav class="fussnavi" aria-label="Hauptbereiche">
+  <button type="button" class="navi-knopf aktiv" data-ansicht="entdecken"><span aria-hidden="true">🔍</span>Entdecken</button>
+  <button type="button" class="navi-knopf" data-ansicht="abos"><span aria-hidden="true">📚</span>Meine Podcasts</button>
+  <button type="button" class="navi-knopf" data-ansicht="weiter"><span aria-hidden="true">⏯️</span>Weiterhören</button>
+  <button type="button" class="navi-knopf" data-ansicht="mehr"><span aria-hidden="true">☰</span>Mehr</button>
+</nav>
+
+<div id="toast" class="toast versteckt" role="status"></div>
+
+<audio id="audio" preload="metadata"></audio>
+<script src="app.js"></script>
+</body>
+</html>
