@@ -1,7 +1,7 @@
 /* Chantis Podcast – Service Worker
    App-Gerüst wird lokal gespeichert (App startet auch ohne Netz),
    Podcast-Daten und Audio kommen immer frisch aus dem Netz. */
-const CACHE = 'chantis-podcast-v1';
+const CACHE = 'chantis-podcast-v2';
 const BILDER_CACHE = 'chantis-podcast-bilder-v1';
 const GERUEST = [
   './',

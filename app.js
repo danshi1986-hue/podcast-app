@@ -242,6 +242,7 @@ function parseFeed(xmlText, feedUrl) {
       podcastTitel: podcast.titel,
       podcastBild: podcast.bild,
       guid: tagText(item, ['guid', 'id']) || audioUrl,
+      nr: (function () { const n = parseInt(tagText(item, ['itunes:episode']), 10); return isNaN(n) ? null : n; })(),
       titel: tagText(item, ['title']) || 'Folge ohne Titel',
       beschreibung: textSaeubern(tagText(item, ['itunes:summary', 'description', 'summary', 'content:encoded'])),
       audioUrl: audioUrl,
@@ -262,6 +263,7 @@ async function ladePodcast(podcastMeta) {
     const podcast = parseFeed(roh.xml, podcastMeta.feedUrl);
     podcast.itunesId = podcastMeta.itunesId || null;
     podcast.weg = roh.weg;
+    podcast.folgenVollstaendig = false; /* Feed-Umfang unbekannt; Nachweis nur über Folgennummern */
     if (podcastMeta.bild && !podcast.bild) podcast.bild = podcastMeta.bild;
     return podcast;
   } catch (e) {
@@ -275,6 +277,7 @@ async function ladePodcast(podcastMeta) {
         beschreibung: podcastMeta.beschreibung || '',
         bild: podcastMeta.bild || '',
         folgen: folgen,
+        folgenVollstaendig: !!folgen.vollstaendig,
         weg: 'apple'
       };
     }
@@ -332,8 +335,9 @@ async function appleLookupPodcast(itunesId) {
   return applePodcastAusErgebnis(r);
 }
 
-async function appleFolgen(itunesId, podcastMeta) {
-  const daten = await appleJson(ITUNES_BASIS + '/lookup?id=' + itunesId + '&entity=podcastEpisode&limit=100&country=DE');
+async function appleFolgen(itunesId, podcastMeta, limit) {
+  limit = limit || 200;
+  const daten = await appleJson(ITUNES_BASIS + '/lookup?id=' + itunesId + '&entity=podcastEpisode&limit=' + limit + '&country=DE');
   const folgen = [];
   for (const r of (daten.results || [])) {
     if (r.wrapperType !== 'podcastEpisode' || !r.previewUrl) continue;
@@ -351,6 +355,9 @@ async function appleFolgen(itunesId, podcastMeta) {
     });
   }
   folgen.sort((a, b) => (b.datum || '').localeCompare(a.datum || ''));
+  /* Weniger Folgen als das Limit zurückkam → der Apple-Katalog ist komplett,
+     die Liste beginnt nachweislich bei der ersten Folge. */
+  folgen.vollstaendig = folgen.length < limit;
   return folgen;
 }
 
@@ -448,6 +455,74 @@ function weiterhoerenListe() {
   return Object.values(zustand.fortschritt)
     .filter(f => !f.fertig && f.position > 5 && f.ref)
     .sort((a, b) => (b.zuletzt || '').localeCompare(a.zuletzt || ''));
+}
+
+/* ---------------- Von vorn beginnen (Folge 1) ---------------- */
+
+/* Folgen in chronologischer Reihenfolge (älteste zuerst).
+   Bei gleichem oder fehlendem Datum gilt die umgekehrte Feed-Reihenfolge
+   (Feeds listen neueste Folgen zuerst). */
+function folgenChronologisch(folgen) {
+  return (folgen || []).map((f, i) => ({ f: f, i: i }))
+    .sort((a, b) => {
+      const d = (a.f.datum || '').localeCompare(b.f.datum || '');
+      return d !== 0 ? d : (b.i - a.i);
+    })
+    .map(x => x.f);
+}
+
+/* true nur, wenn die Folgenliste NACHWEISLICH mit der echten ersten Folge
+   beginnt: Die kleinste vergebene Folgennummer (ab 1; 0 = Trailer) ist 1 –
+   oder die Liste ist nachweislich vollständig (kompletter Apple-Katalog).
+   Sonst ehrlich: nur die älteste verfügbare Folge. */
+function beginntMitErsterFolge(podcast) {
+  if (!podcast || !podcast.folgen || !podcast.folgen.length) return false;
+  const nummern = podcast.folgen.map(f => f.nr).filter(n => typeof n === 'number' && n >= 1);
+  if (nummern.length) return Math.min.apply(null, nummern) === 1;
+  return !!podcast.folgenVollstaendig;
+}
+
+/* Startfolge + chronologische Warteschlange für den „Von vorn“-Knopf. */
+function vonVornPlan(podcast) {
+  if (!podcast || !podcast.folgen || !podcast.folgen.length) return null;
+  const chrono = folgenChronologisch(podcast.folgen);
+  return {
+    startFolge: chrono[0],
+    warteschlange: chrono.slice(1),
+    echteErsteFolge: beginntMitErsterFolge(podcast)
+  };
+}
+
+/* Für den „Von vorn“-Knopf so viele Folgen laden, wie die Quelle hergibt.
+   RSS-Feeds werden beim Öffnen bereits komplett eingelesen (die Anzeige
+   blättert nur); allein der Apple-Notweg liefert eine begrenzte Zahl –
+   dort mit dem höchsten Limit erneut abfragen. */
+async function folgenFuerVonVornLaden(podcast) {
+  if (podcast && podcast.weg === 'apple' && podcast.itunesId) {
+    try {
+      const folgen = await appleFolgen(podcast.itunesId, podcast, 200);
+      if (folgen.length >= podcast.folgen.length) {
+        podcast.folgen = folgen;
+        podcast.folgenVollstaendig = !!folgen.vollstaendig;
+      }
+    } catch (e) { /* mit der vorhandenen Liste weiterarbeiten */ }
+  }
+  return podcast;
+}
+
+async function starteVonVorn() {
+  if (!aktuellerPodcast) return;
+  await folgenFuerVonVornLaden(aktuellerPodcast);
+  const plan = vonVornPlan(aktuellerPodcast);
+  if (!plan) { toast('Dieser Podcast hat keine Folgen.'); return; }
+  /* Alte Warteschlange verwerfen, chronologisch neu füllen */
+  zustand.warteschlange = plan.warteschlange.slice();
+  speichereZustand();
+  zeichneDetail(aktuellerPodcast);
+  spieleFolge(plan.startFolge, 0);
+  toast(plan.echteErsteFolge
+    ? 'Los geht’s mit Folge 1! ' + plan.warteschlange.length + ' weitere Folge(n) sind in der Warteschlange.'
+    : 'Los geht’s mit der ältesten verfügbaren Folge! ' + plan.warteschlange.length + ' weitere Folge(n) sind in der Warteschlange.');
 }
 
 /* ---------------- OPML-Export ---------------- */
@@ -595,6 +670,10 @@ function zeichneDetail(podcast) {
     (podcast.beschreibung ? '<p class="detail-beschreibung">' + escHtml(kuerzen(podcast.beschreibung, 700)) + '</p>' : '') +
     '<button type="button" class="knopf ' + (abonniert ? '' : 'primaer') + '" data-aktion="abo-umschalten">' +
       (abonniert ? '✓ Abonniert – tippen zum Entfernen' : '＋ Abonnieren') + '</button>' +
+    (podcast.folgen.length
+      ? '<button type="button" class="knopf primaer von-vorn-knopf" data-aktion="von-vorn">▶ ' +
+        (beginntMitErsterFolge(podcast) ? 'Mit Folge 1 beginnen' : 'Mit ältester Folge beginnen') + '</button>'
+      : '') +
     (wegText ? '<p class="quelle-hinweis">' + escHtml(wegText) + '</p>' : '') +
     '<h3 class="abstand-oben">Folgen (' + podcast.folgen.length + ')</h3>' +
     '<div class="folgen-liste">' + folgen.map(f => folgeHtml(f)).join('') + '</div>' +
@@ -843,6 +922,7 @@ function klickEreignisse() {
     else if (aktion === 'herunterladen' && ref) { folgeHerunterladen(ref); }
     else if (aktion === 'aus-warteschlange' && ref) { listeEntfernen('warteschlange', ref); zeichneMehr(); }
     else if (aktion === 'aus-spaeter' && ref) { listeEntfernen('spaeter', ref); zeichneMehr(); }
+    else if (aktion === 'von-vorn' && aktuellerPodcast) { starteVonVorn(); }
     else if (aktion === 'abo-umschalten' && aktuellerPodcast) {
       if (istAbonniert(aktuellerPodcast.feedUrl)) {
         aboEntfernen(aktuellerPodcast.feedUrl);
@@ -1012,6 +1092,8 @@ if (typeof window !== 'undefined') {
     abonnieren, aboEntfernen, istAbonniert, abosAktualisieren,
     fortschrittSpeichern, fortschrittLoeschen, verlaufEintragen,
     listeHinzufuegen, listeEntfernen, weiterhoerenListe, opmlErzeugen,
+    folgenChronologisch, beginntMitErsterFolge, vonVornPlan, folgenFuerVonVornLaden, starteVonVorn,
+    zeichneDetail,
     spieleFolge, umschaltenAbspielen, springe, setzeTempo, sleepTimerSetzen,
     init, zeichneAbos, zeichneWeiter, zeichneMehr, zeigeAnsicht, playerEreignisse,
     setzeFetch, KATEGORIEN, KURATIERT,
